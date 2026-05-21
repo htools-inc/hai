@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+  whatsbot:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./sessions:/app/sessions          # WhatsApp sessions persist here
+      - ./data:/app/data                  # SQLite database
+      - ./frontend:/app/frontend:ro       # Frontend files
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change_this_in_production}
+      - DATABASE_URL=sqlite+aiosqlite:///./data/platform.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  sessions:
+  data:
